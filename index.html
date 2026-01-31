@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine ❤️</title>
+
+<style>
+body {
+  background: linear-gradient(135deg, rgba(252,234,187,0.6), rgba(248,181,0,0.6)),
+              url('https://images.unsplash.com/photo-1503264116251-35a269479413?auto=format&fit=crop&w=1470&q=80');
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  position: relative;
+  animation: bgZoom 30s ease-in-out infinite alternate;
+}
+
+/* Zoom subtil fond */
+@keyframes bgZoom {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.05); }
+}
+
+.card {
+  background: rgba(255,255,255,0.85);
+  padding: 35px;
+  border-radius: 25px;
+  text-align: center;
+  box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+  width: 340px;
+  position: relative;
+  backdrop-filter: blur(5px);
+  animation: pulseText 3s ease-in-out infinite;
+  z-index: 10;
+}
+
+img {
+  width: 120px;
+  border-radius: 50%;
+  margin-bottom: 10px;
+  border: 3px solid #ff4d6d;
+}
+
+h2 {
+  margin: 15px 0;
+  color: #ff4d6d;
+  text-shadow: 1px 1px 2px #fff;
+  animation: pulseText 4s ease-in-out infinite;
+}
+
+@keyframes pulseText {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+#countdown {
+  font-weight: bold;
+  color: #ff4d6d;
+  margin-bottom: 20px;
+  text-shadow: 1px 1px 2px #fff;
+}
+
+button {
+  border: none;
+  padding: 12px 28px;
+  font-size: 16px;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+button:active {
+  transform: scale(1.1);
+  box-shadow: 0 0 15px rgba(255,77,109,0.7);
+}
+
+#yes {
+  background: #ff4d6d;
+  color: white;
+}
+
+#no {
+  background: #eee;
+  position: absolute;
+}
+
+.heart {
+  position: fixed;
+  font-size: 24px;
+  animation: float 2s linear forwards;
+}
+
+@keyframes float {
+  0% {opacity: 1; transform: translateY(0);}
+  100% {opacity: 0; transform: translateY(-200px);}
+}
+
+#emojiTriste {
+  font-size: 50px;
+  margin-top: 20px;
+  transition: transform 0.3s;
+}
+
+/* Lanternes flottantes */
+.lantern {
+  position: fixed;
+  width: 40px;
+  height: 60px;
+  background: radial-gradient(circle at 50% 30%, #ffe57f, #ffb74d);
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  opacity: 0.8;
+  animation: floatLantern linear forwards, lanternGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes floatLantern {
+  0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.8; }
+  100% { transform: translateY(-50vh) translateX(50px) rotate(360deg); opacity: 0; }
+}
+
+@keyframes lanternGlow {
+  0% { box-shadow: 0 0 5px #fff9c4; }
+  50% { box-shadow: 0 0 15px #ffe57f; }
+  100% { box-shadow: 0 0 5px #fff9c4; }
+}
+
+/* Particules dorées */
+.particle {
+  position: fixed;
+  width: 4px;
+  height: 4px;
+  background: radial-gradient(circle, #fff7a1, #ffc107);
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: floatParticle linear forwards;
+}
+
+@keyframes floatParticle {
+  0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+  10% { opacity: 0.8; }
+  100% { transform: translateY(-50vh) scale(1.2); opacity: 0; }
+}
+
+/* Petit chat qui marche */
+#walkingCat {
+  position: fixed;
+  bottom: 20px;
+  left: -100px;
+  width: 80px;
+  z-index: 5;
+  animation: catWalk 20s linear infinite;
+}
+
+@keyframes catWalk {
+  0% { left: -100px; transform: translateY(0); }
+  50% { transform: translateY(-5px); } /* petit bounce */
+  100% { left: 110%; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- Musiques -->
+<audio id="music" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="noSound">
+  <source src="https://www.soundjay.com/misc/sounds/sad-buzzer-01.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Carte principale -->
+<div class="card">
+  <img src="https://i.imgur.com/Ek2ylVU.jpg" alt="photo">
+  <h2>ma princesse que j'aime tellement tu veux être ma Valentine pour toute la vie? 💖</h2>
+  <div id="countdown"></div>
+  <button id="yes" onclick="yesClick()">Yes</button>
+  <button id="no" onmouseover="moveNo()" onclick="noClick()">No</button>
+  <div id="emojiTriste"></div>
+</div>
+
+<!-- Chat mignon -->
+<img src="https://i.imgur.com/lv0t3aD.png" id="walkingCat" alt="chat mignon">
+
+<script>
+// Bouton No qui bouge
+function moveNo() {
+  const no = document.getElementById("no");
+  no.style.top = Math.random() * 350 + "px";
+  no.style.left = Math.random() * 350 + "px";
+}
+
+// Clic Yes
+function yesClick() {
+  playMusic(); 
+  for (let i = 0; i < 30; i++) createHeart();
+  const yesBtn = document.getElementById("yes");
+  yesBtn.style.transform = "scale(1.2)";
+  setTimeout(() => yesBtn.style.transform = "scale(1)", 200);
+  setTimeout(() => {
+    alert("Happy happy! Tu es officiellement ma Valentine ❤️");
+  }, 600);
+}
+
+// Clic No
+function noClick() {
+  playMusic();
+  const emoji = document.getElementById("emojiTriste");
+  document.getElementById("noSound").play();
+  emoji.textContent = "😢";
+  emoji.style.transform = "scale(1.5)";
+  setTimeout(() => emoji.style.transform = "scale(1)", 500);
+}
+
+// Animation cœurs
+function createHeart() {
+  const heart = document.createElement("div");
+  heart.className = "heart";
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.top = "100%";
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 2000);
+}
+
+// Lanternes flottantes
+function createLantern() {
+  const lantern = document.createElement("div");
+  lantern.className = "lantern";
+  lantern.style.left = Math.random() * window.innerWidth + "px";
+  lantern.style.animationDuration = (5 + Math.random() * 5) + "s";
+  document.body.appendChild(lantern);
+  setTimeout(() => lantern.remove(), 10000);
+}
+
+// Particules dorées
+function createParticle() {
+  const p = document.createElement("div");
+  p.className = "particle";
+  p.style.left = Math.random() * window.innerWidth + "px";
+  p.style.animationDuration = (3 + Math.random() * 4) + "s";
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 7000);
+}
+
+// Crée lanternes et particules régulièrement
+setInterval(createLantern, 1200);
+setInterval(createParticle, 300);
+
+// Compte à rebours 14 février
+const targetDate = new Date("February 14, 2026 00:00:00").getTime();
+setInterval(() => {
+  const now = new Date().getTime();
+  const diff = targetDate - now;
+  if (diff < 0) {
+    document.getElementById("countdown").innerHTML = "C’est aujourd’hui ❤️";
+    return;
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const minutes = Math.floor((diff / (1000 * 60)) % 60);
+  const seconds = Math.floor((diff / 1000) % 60);
+  document.getElementById("countdown").innerHTML =
+    `⏳ ${days}j ${hours}h ${minutes}m ${seconds}s`;
+}, 1000);
+
+// Musique automatique
+function playMusic() {
+  const music = document.getElementById("music");
+  if (music.paused) {
+    music.play().catch(() => {});
+  }
+}
+
+window.addEventListener('load', () => {
+  playMusic();
+});
+</script>
+
+</body>
+</html>
